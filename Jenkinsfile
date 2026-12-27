@@ -1,7 +1,7 @@
 // CI/CD pipeline: GIT -> Build -> Tests -> SonarQube -> Quality Gate -> Package -> Docker -> Deploy
 //
 // One-time Jenkins setup (Administrer Jenkins):
-//   - Configurer le système > SonarQube servers: name "sonarqube", URL http://192.168.33.10:9000,
+//   - Configurer le système > SonarQube servers: name "SonarQube", URL http://192.168.33.10:9000,
 //     token stored as a "Secret text" credential (never in Git)
 //   - SonarQube > Administration > Webhooks: http://<jenkins-host>:8080/sonarqube-webhook/
 //     (needed by the Quality Gate stage)
@@ -18,7 +18,7 @@ pipeline {
 
     environment {
         GIT_URL        = 'https://github.com/SbouiNadim/DevOps-AppGestionDesProjets.git'
-        SONAR_SERVER   = 'sonarqube'                 // name given in "SonarQube servers"
+        SONAR_SERVER   = 'SonarQube'                 // name given in "SonarQube servers"
         DOCKER_CREDS   = 'dockerhub-credentials'
         // Required format: nomprenom-classe-nomprojet (Docker Hub only accepts lowercase)
         IMAGE_PREFIX   = "nadimsboui-${params.CLASSE}-gestionprojets".toLowerCase()
