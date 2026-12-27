@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { showHttpError } from '../../services/http-error';
 import { EquipeService } from '../../services/equipe.service';
 import { EntrepriseService } from '../../services/entreprise.service';
 import { Equipe } from '../../models/equipe.model';
@@ -49,12 +50,12 @@ export class EquipesComponent implements OnInit {
     const obs = this.editMode()
       ? this.service.update(payload)
       : this.service.add(payload);
-    obs.subscribe(() => { this.load(); this.cancel(); });
+    obs.subscribe({ next: () => { this.load(); this.cancel(); }, error: showHttpError });
   }
 
   delete(id: number) {
     if (confirm('Supprimer cette équipe ?'))
-      this.service.delete(id).subscribe(() => this.load());
+      this.service.delete(id).subscribe({ next: () => this.load(), error: showHttpError });
   }
 
   cancel() { this.showForm.set(false); }

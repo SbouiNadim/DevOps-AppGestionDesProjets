@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { showHttpError } from '../../services/http-error';
 import { ProjetDetailleService } from '../../services/projet-detaille.service';
 import { ProjetService } from '../../services/projet.service';
 import { ProjetDetaille } from '../../models/projet-detaille.model';
@@ -52,12 +53,12 @@ export class ProjetsDetaillesComponent implements OnInit {
     const obs = this.editMode()
       ? this.service.update(payload)
       : this.service.add(payload);
-    obs.subscribe(() => { this.load(); this.cancel(); });
+    obs.subscribe({ next: () => { this.load(); this.cancel(); }, error: showHttpError });
   }
 
   delete(id: number) {
     if (confirm('Supprimer ce projet détaillé ?'))
-      this.service.delete(id).subscribe(() => this.load());
+      this.service.delete(id).subscribe({ next: () => this.load(), error: showHttpError });
   }
 
   cancel() { this.showForm.set(false); }

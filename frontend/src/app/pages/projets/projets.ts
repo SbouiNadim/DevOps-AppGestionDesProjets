@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { showHttpError } from '../../services/http-error';
 import { ProjetService } from '../../services/projet.service';
 import { Projet } from '../../models/projet.model';
 
@@ -37,12 +38,12 @@ export class ProjetsComponent implements OnInit {
     const obs = this.editMode()
       ? this.service.update(this.current())
       : this.service.add(this.current());
-    obs.subscribe(() => { this.load(); this.cancel(); });
+    obs.subscribe({ next: () => { this.load(); this.cancel(); }, error: showHttpError });
   }
 
   delete(id: number) {
     if (confirm('Supprimer ce projet ?'))
-      this.service.delete(id).subscribe(() => this.load());
+      this.service.delete(id).subscribe({ next: () => this.load(), error: showHttpError });
   }
 
   cancel() { this.showForm.set(false); }

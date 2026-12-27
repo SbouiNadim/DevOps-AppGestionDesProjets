@@ -1,7 +1,10 @@
 package tn.esprit.backend.service.impl;
 
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.backend.entity.Entreprise;
 import tn.esprit.backend.entity.Equipe;
 import tn.esprit.backend.entity.Projet;
@@ -22,22 +25,34 @@ public class EquipeServiceImpl implements IEquipeService {
 
     @Override
     public Equipe addEquipe(Equipe equipe) {
+        equipe.setId(null);
+        equipe.setEntreprise(resolveEntreprise(equipe.getEntreprise()));
         return equipeRepository.save(equipe);
     }
 
     @Override
+    @Transactional
     public Equipe updateEquipe(Equipe equipe) {
-        return equipeRepository.save(equipe);
+        // Load the stored team so its project assignments (not sent by the client) are kept
+        Equipe existing = getEquipeById(equipe.getId());
+        existing.setNom(equipe.getNom());
+        existing.setSpecialite(equipe.getSpecialite());
+        existing.setEntreprise(resolveEntreprise(equipe.getEntreprise()));
+        return equipeRepository.save(existing);
     }
 
     @Override
     public void deleteEquipe(Long id) {
-        equipeRepository.deleteById(id);
+        equipeRepository.delete(getEquipeById(id));
     }
 
     @Override
     public Equipe getEquipeById(Long id) {
-        return equipeRepository.findById(id).orElse(null);
+        if (id == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "id manquant");
+        }
+        return equipeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipe introuvable : " + id));
     }
 
     @Override
@@ -51,18 +66,31 @@ public class EquipeServiceImpl implements IEquipeService {
     }
 
     @Override
+    @Transactional
     public Equipe assignEquipeToEntreprise(Long equipeId, Long entrepriseId) {
-        Equipe equipe = equipeRepository.findById(equipeId).orElse(null);
-        Entreprise entreprise = entrepriseRepository.findById(entrepriseId).orElse(null);
-        equipe.setEntreprise(entreprise);
+        Equipe equipe = getEquipeById(equipeId);
+        equipe.setEntreprise(findEntreprise(entrepriseId));
         return equipeRepository.save(equipe);
     }
 
     @Override
+    @Transactional
     public Equipe assignEquipeToProjet(Long equipeId, Long projetId) {
-        Equipe equipe = equipeRepository.findById(equipeId).orElse(null);
-        Projet projet = projetRepository.findById(projetId).orElse(null);
-        equipe.getProjets().add(projet);
+        Equipe equipe = getEquipeById(equipeId);
+        Projet projet = projetRepository.findById(projetId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Projet introuvable : " + projetId));
+        if (!equipe.getProjets().contains(projet)) {
+            equipe.getProjets().add(projet);
+        }
         return equipeRepository.save(equipe);
+    }
+
+    private Entreprise resolveEntreprise(Entreprise ref) {
+        return (ref == null || ref.getId() == null) ? null : findEntreprise(ref.getId());
+    }
+
+    private Entreprise findEntreprise(Long id) {
+        return entrepriseRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Entreprise introuvable : " + id));
     }
 }
