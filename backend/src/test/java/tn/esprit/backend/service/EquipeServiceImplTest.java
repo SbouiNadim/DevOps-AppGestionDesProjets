@@ -19,6 +19,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -79,5 +80,15 @@ class EquipeServiceImplTest {
         service.assignEquipeToProjet(1L, 5L);
 
         assertThat(equipe.getProjets()).hasSize(1);
+    }
+
+    @Test
+    void addIgnoresEntrepriseWithoutId() {
+        when(equipeRepository.save(any(Equipe.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Equipe result = service.addEquipe(Equipe.builder().nom("A").entreprise(new Entreprise()).build());
+
+        assertThat(result.getEntreprise()).isNull();
+        verifyNoInteractions(entrepriseRepository);
     }
 }
