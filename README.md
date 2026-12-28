@@ -97,7 +97,7 @@ Configuration à faire une fois dans Jenkins :
 1. **Plugins** : Pipeline, Git, SonarQube Scanner, Docker Pipeline, JUnit (et Blue Ocean pour les captures).
 2. **Administrer Jenkins → Configurer le système → SonarQube servers** : nom `SonarQube` (majuscules comprises), URL `http://192.168.33.10:9000`, token SonarQube ajouté en credential *Secret text*. Cocher *Enable injection of SonarQube server configuration*.
 3. **SonarQube → Administration → Configuration → Webhooks** : `http://<ip-jenkins>:8080/sonarqube-webhook/` (sinon le stage Quality Gate attend jusqu'au timeout).
-4. **Credentials** : `dockerhub-credentials` (*Username with password*, mot de passe = access token Docker Hub).
+4. **Credentials** : `dockerhub` (*Username with password*, mot de passe = access token Docker Hub).
 5. **Job Pipeline** « Pipeline from SCM » pointant sur ce dépôt (ou coller le Jenkinsfile).
 6. Lancer avec les paramètres `CLASSE` (ex. `5SIM1`) et `DOCKERHUB_USER`.
 

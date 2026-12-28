@@ -5,7 +5,7 @@
 //     token stored as a "Secret text" credential (never in Git)
 //   - SonarQube > Administration > Webhooks: http://<jenkins-host>:8080/sonarqube-webhook/
 //     (needed by the Quality Gate stage)
-//   - Credentials: "dockerhub-credentials" (Username with password, Docker Hub access token)
+//   - Credentials: "dockerhub" (Username with password, Docker Hub access token)
 //   - The agent needs: JDK 17+, Maven, Docker (the jenkins user in the docker group)
 pipeline {
     agent any
@@ -19,7 +19,7 @@ pipeline {
     environment {
         GIT_URL        = 'https://github.com/SbouiNadim/DevOps-AppGestionDesProjets.git'
         SONAR_SERVER   = 'SonarQube'                 // name given in "SonarQube servers"
-        DOCKER_CREDS   = 'dockerhub-credentials'
+        DOCKER_CREDS   = 'dockerhub'
         // Required format: nomprenom-classe-nomprojet (Docker Hub only accepts lowercase)
         IMAGE_PREFIX   = "nadimsboui-${params.CLASSE}-gestionprojets".toLowerCase()
         IMAGE_TAG      = "${env.BUILD_NUMBER}"
@@ -127,6 +127,8 @@ pipeline {
                 sh '''
                     [ -f .env ] || cp .env.example .env
                     export DOCKERHUB_USER="$DOCKERHUB_USER" IMAGE_PREFIX="$IMAGE_PREFIX" IMAGE_TAG="$IMAGE_TAG"
+                    # Same project name as the local stack: updates it instead of clashing on its ports
+                    export COMPOSE_PROJECT_NAME=devops-appgestiondesprojets
                     docker compose up -d --no-build
                     docker compose ps
                 '''
