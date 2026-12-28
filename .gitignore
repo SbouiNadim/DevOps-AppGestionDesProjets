@@ -1,2 +1,6 @@
 # Local secrets
 .env
+
+# Local assistant configuration
+.claude/
+SKILLS.md
